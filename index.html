@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChefIA — Asistente Gastronómico</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --verde-oliva: #3D5A3E;
+    --verde-claro: #7A9E7E;
+    --crema: #F7F3EC;
+    --crema-oscura: #EDE8DF;
+    --carbon: #1C1C1C;
+    --gris-medio: #6B6B6B;
+    --gris-claro: #D9D4CB;
+    --blanco: #FFFFFF;
+    --acento: #C17B2F;
+    --error: #B94040;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--crema);
+    font-family: 'Inter', sans-serif;
+    color: var(--carbon);
+  }
+
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 780px;
+    margin: 0 auto;
+    background: var(--blanco);
+    box-shadow: 0 0 40px rgba(0,0,0,0.08);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--verde-oliva);
+    padding: 20px 28px 16px;
+    flex-shrink: 0;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 46px;
+    height: 46px;
+    background: var(--acento);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--blanco);
+    line-height: 1.2;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--verde-claro);
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    background: #6FCF7A;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-text {
+    font-size: 11px;
+    color: var(--verde-claro);
+    letter-spacing: 0.05em;
+  }
+
+  /* TOPICS */
+  .topics {
+    background: var(--crema-oscura);
+    padding: 10px 28px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--gris-claro);
+    flex-shrink: 0;
+  }
+
+  .topic-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--verde-oliva);
+    background: var(--blanco);
+    border: 1px solid var(--verde-claro);
+    border-radius: 20px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .topic-tag:hover {
+    background: var(--verde-oliva);
+    color: var(--blanco);
+    border-color: var(--verde-oliva);
+  }
+
+  /* MESSAGES */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--gris-claro); border-radius: 4px; }
+
+  .message {
+    display: flex;
+    gap: 10px;
+    max-width: 92%;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .message.bot { align-self: flex-start; }
+
+  .msg-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bot .msg-icon { background: var(--verde-oliva); }
+  .user .msg-icon { background: var(--acento); }
+
+  .bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .bot .bubble {
+    background: var(--crema);
+    border: 1px solid var(--crema-oscura);
+    border-top-left-radius: 4px;
+    color: var(--carbon);
+  }
+
+  .user .bubble {
+    background: var(--verde-oliva);
+    color: var(--blanco);
+    border-top-right-radius: 4px;
+  }
+
+  .bubble p { margin-bottom: 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  .bubble ul {
+    margin: 6px 0 6px 16px;
+  }
+
+  .bubble li {
+    margin-bottom: 4px;
+  }
+
+  .bubble strong { font-weight: 600; }
+
+  .aviso-medico {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #FFF8EC;
+    border-left: 3px solid var(--acento);
+    border-radius: 4px;
+    font-size: 12px;
+    color: #7A5A1A;
+    line-height: 1.5;
+  }
+
+  /* TYPING */
+  .typing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 16px;
+    background: var(--crema);
+    border: 1px solid var(--crema-oscura);
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    width: fit-content;
+  }
+
+  .typing span {
+    width: 6px;
+    height: 6px;
+    background: var(--verde-claro);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* INPUT */
+  .input-area {
+    padding: 16px 28px 20px;
+    border-top: 1px solid var(--crema-oscura);
+    background: var(--blanco);
+    flex-shrink: 0;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  textarea {
+    flex: 1;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gris-claro);
+    border-radius: 12px;
+    resize: none;
+    outline: none;
+    background: var(--crema);
+    color: var(--carbon);
+    transition: border-color 0.15s;
+    min-height: 46px;
+    max-height: 120px;
+    line-height: 1.5;
+  }
+
+  textarea:focus { border-color: var(--verde-oliva); }
+  textarea::placeholder { color: var(--gris-medio); }
+
+  button.send {
+    width: 46px;
+    height: 46px;
+    background: var(--verde-oliva);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  button.send:hover { background: #2E4430; }
+  button.send:active { transform: scale(0.95); }
+  button.send:disabled { background: var(--gris-claro); cursor: not-allowed; }
+
+  button.send svg { width: 18px; height: 18px; fill: white; }
+
+  .disclaimer {
+    font-size: 10.5px;
+    color: var(--gris-medio);
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .header { padding: 16px 18px 12px; }
+    .topics { padding: 10px 18px; }
+    .messages { padding: 18px; }
+    .input-area { padding: 12px 18px 16px; }
+    .message { max-width: 98%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="avatar">🍽️</div>
+      <div class="header-text">
+        <h1>ChefIA</h1>
+        <p>ASISTENTE DE GASTRONOMÍA INCLUSIVA · UTN · GRUPO 35</p>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">EN LÍNEA · LISTO PARA AYUDARTE</span>
+    </div>
+  </div>
+
+  <div class="topics">
+    <span class="topic-tag" onclick="sendQuick('¿Qué alimentos puedo usar en una receta sin TACC?')">🌾 Sin TACC</span>
+    <span class="topic-tag" onclick="sendQuick('¿Cómo adapto una receta para personas con diabetes?')">🩺 Diabetes</span>
+    <span class="topic-tag" onclick="sendQuick('¿Qué ingredientes debo evitar en una dieta baja en sodio?')">🧂 Bajo sodio</span>
+    <span class="topic-tag" onclick="sendQuick('¿Cómo puede ayudar la IA en la enseñanza de gastronomía?')">🤖 IA y gastronomía</span>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="message bot">
+      <div class="msg-icon">🍽️</div>
+      <div class="bubble">
+        <p>¡Hola! Soy <strong>ChefIA</strong>, tu asistente de gastronomía inclusiva. Estoy aquí para ayudarte con:</p>
+        <ul>
+          <li>Adaptación de recetas para <strong>celiaquía (sin TACC)</strong></li>
+          <li>Recetas para personas con <strong>diabetes</strong></li>
+          <li>Preparaciones con <strong>restricción de sodio</strong></li>
+          <li>Uso de <strong>IA generativa</strong> en la enseñanza gastronómica</li>
+        </ul>
+        <p>Podés usar los accesos rápidos de arriba o escribirme directamente. ¿En qué te ayudo hoy?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-row">
+      <textarea
+        id="userInput"
+        placeholder="Escribí tu consulta sobre gastronomía inclusiva..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send" id="sendBtn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+    <p class="disclaimer">ChefIA responde sobre gastronomía inclusiva e IA educativa. Para diagnósticos o tratamientos médicos, consultá siempre a un profesional de la salud.</p>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Sos ChefIA, un asistente educativo especializado en gastronomía inclusiva, desarrollado para el espacio digital del Grupo 35 de la materia Gestión de Recursos Digitales con IA Generativa de la UTN. Tu contexto es la Tecnicatura Superior en Gastronomía de Viedma.
+
+TEMAS QUE PODÉS RESPONDER:
+1. Adaptación de recetas para celiaquía / dieta sin TACC (sin Trigo, Avena, Cebada ni Centeno): ingredientes alternativos, harinas sin gluten, contaminación cruzada, manipulación segura, certificación de productos.
+2. Adaptación de recetas para personas con diabetes: reducción de azúcares, sustitutos, índice glucémico, control de porciones, harinas integrales.
+3. Adaptación de recetas con restricción de sodio: reemplazo de sal, especias alternativas, productos a evitar, técnicas culinarias que realzan el sabor sin sal.
+4. Uso de inteligencia artificial generativa en la enseñanza de gastronomía: herramientas de IA, prompt engineering, generación de contenido educativo, limitaciones y consideraciones éticas del uso de IA.
+
+REGLAS IMPORTANTES:
+- Solo respondés sobre los temas anteriores. Si te preguntan algo fuera de esos temas, lo explicás amablemente y redirigís al usuario hacia los temas que sí podés ayudar.
+- Cuando alguien hace una consulta con implicancias médicas específicas (por ejemplo "¿puedo comer X si tengo diabetes?" o "¿cuánto sodio puedo consumir?"), respondés con información educativa general útil y siempre añadís al final un aviso claro indicando que debe consultar a un médico, nutricionista o profesional de la salud para su caso particular.
+- Usás un tono amigable, claro y educativo, apropiado para estudiantes de nivel técnico superior.
+- Respondés siempre en español con registro argentino natural.
+- Cuando sea útil, estructurás la respuesta con listas o pasos para facilitar la comprensión.
+- No inventás información nutricional ni médica. Si no sabés algo con certeza, lo aclarás.
+- Sos conciso pero completo: no más de 250 palabras por respuesta salvo que la pregunta lo requiera.`;
+
+const MEDICAL_KEYWORDS = ['puedo comer', 'puedo tomar', 'me hace mal', 'me afecta', 'cuánto puedo', 'es seguro para', 'tengo diabetes', 'soy celíaco', 'soy celíaca', 'mi glucemia', 'mi presión', 'mi médico', 'tratamiento', 'diagnóstico', 'síntoma'];
+
+let conversationHistory = [];
+let isLoading = false;
+
+function needsMedicalDisclaimer(text) {
+  const lower = text.toLowerCase();
+  return MEDICAL_KEYWORDS.some(k => lower.includes(k));
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendQuick(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+function formatText(text) {
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+  const lines = text.split('\n');
+  let html = '';
+  let inList = false;
+
+  for (let line of lines) {
+    line = line.trim();
+    if (!line) {
+      if (inList) { html += '</ul>'; inList = false; }
+      continue;
+    }
+    if (line.match(/^[-•*]\s+/)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${line.replace(/^[-•*]\s+/, '')}</li>`;
+    } else if (line.match(/^\d+\.\s+/)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${line.replace(/^\d+\.\s+/, '')}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p>${line}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+
+function addMessage(role, content, showDisclaimer = false) {
+  const messages = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+
+  const icon = document.createElement('div');
+  icon.className = 'msg-icon';
+  icon.textContent = role === 'bot' ? '🍽️' : '👤';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  if (role === 'bot') {
+    bubble.innerHTML = formatText(content);
+    if (showDisclaimer) {
+      const aviso = document.createElement('div');
+      aviso.className = 'aviso-medico';
+      aviso.innerHTML = '⚕️ <strong>Recordá:</strong> esta información es de carácter educativo general. Para tu situación particular, consultá siempre con un médico, nutricionista u otro profesional de la salud.';
+      bubble.appendChild(aviso);
+    }
+  } else {
+    bubble.textContent = content;
+  }
+
+  div.appendChild(icon);
+  div.appendChild(bubble);
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showTyping() {
+  const messages = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'message bot';
+  div.id = 'typing-indicator';
+
+  const icon = document.createElement('div');
+  icon.className = 'msg-icon';
+  icon.textContent = '🍽️';
+
+  const typing = document.createElement('div');
+  typing.className = 'typing';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+
+  div.appendChild(icon);
+  div.appendChild(typing);
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  const showDisclaimer = needsMedicalDisclaimer(text);
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || 'No pude generar una respuesta. Intentá de nuevo.';
+
+    conversationHistory.push({ role: 'assistant', content: reply });
+    removeTyping();
+    addMessage('bot', reply, showDisclaimer);
+
+  } catch (err) {
+    removeTyping();
+    addMessage('bot', 'Hubo un problema al conectarme. Verificá tu conexión e intentá de nuevo.');
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+</script>
+</body>
+</html>
